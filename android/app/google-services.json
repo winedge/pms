@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "510882124907",
+    "project_id": "accentrix-pms",
+    "storage_bucket": "accentrix-pms.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:510882124907:android:a8cfc90442049421fecd2e",
+        "android_client_info": {
+          "package_name": "com.accentrix.pms"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB38Mi4SOP9nWn-Xa5rLGEJj49OYsAG76s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

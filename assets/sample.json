@@ -1,0 +1,127 @@
+{
+  "today": "2026-12-24",
+  "timeZone": "Asia/Kolkata",
+  "utcOffset": "+05:30",
+  "currentUserId": "maya",
+  "workspace": { "name": "Accentrix Delivery", "monogram": "AD" },
+  "people": [
+    { "id": "maya", "name": "Maya Rao", "role": "Delivery lead" },
+    { "id": "theo", "name": "Theo Lindqvist", "role": "Full-stack developer" },
+    { "id": "priya", "name": "Priya Nair", "role": "Product designer" },
+    { "id": "jonas", "name": "Jonas Weber", "role": "QA engineer" }
+  ],
+  "clients": [
+    { "id": "C-01", "name": "Fable Harbor" },
+    { "id": "C-02", "name": "Juniper Lane" },
+    { "id": "C-03", "name": "Copperfield Supply" }
+  ],
+  "categories": [
+    { "id": "K-01", "name": "Internal tools", "projectCount": 0 },
+    { "id": "K-02", "name": "Web apps", "projectCount": 2 }
+  ],
+  "rooms": [
+    {
+      "project": { "id": "P-11", "name": "Booking Portal" }, "can": ["post"], "unread": 1, "mentioned": true, "lastRead": 2,
+      "lastMessage": { "author": { "id": "theo", "name": "Theo Lindqvist" }, "text": "@Maya Rao can you check T-204 before the demo?", "createdAt": "2026-12-23T16:05:00+05:30" },
+      "people": [{ "id": "theo", "name": "Theo Lindqvist" }, { "id": "priya", "name": "Priya Nair" }]
+    },
+    {
+      "project": { "id": "P-12", "name": "Operations Reports" }, "can": ["post"], "unread": 0, "mentioned": false, "lastRead": 0, "lastMessage": null
+    }
+  ],
+  "roomMessages": [
+    { "number": 1, "author": { "id": "priya", "name": "Priya Nair" }, "text": "The new booking form is on the test site.", "mentions": [], "links": [], "createdAt": "2026-12-23T15:40:00+05:30" },
+    { "number": 2, "author": { "id": "maya", "name": "Maya Rao" }, "text": "Great, I will try it this afternoon.", "mentions": [], "links": [], "createdAt": "2026-12-23T15:48:00+05:30" },
+    {
+      "number": 3, "author": { "id": "theo", "name": "Theo Lindqvist" }, "text": "@Maya Rao can you check T-204 before the demo?",
+      "mentions": [{ "id": "maya", "name": "Maya Rao" }], "links": [{ "code": "T-204", "targetType": "task", "targetId": "T-204" }],
+      "createdAt": "2026-12-23T16:05:00+05:30"
+    }
+  ],
+  "requests": [
+    {
+      "id": "R-001", "title": "Add a gift card field", "status": "pending", "createdAt": "2026-12-23T15:20:00+05:30",
+      "details": "Guests ask for it at checkout.",
+      "project": { "id": "P-11", "name": "Booking Portal" }, "requestedBy": { "name": "Rosa Lind" }
+    }
+  ],
+  "projects": [
+    { "id": "P-11", "name": "Booking Portal", "clientId": "C-01", "categoryId": "K-02", "ownerId": "maya", "product": "Portal" },
+    { "id": "P-12", "name": "Operations Reports", "clientId": "C-02", "ownerId": "theo", "product": "Reports" },
+    { "id": "P-13", "name": "Supplier Onboarding", "clientId": "C-03", "categoryId": "K-02", "ownerId": "priya", "product": "Portal" }
+  ],
+  "tasks": [
+    {
+      "id": "T-204", "title": "Confirm the booking demo script", "projectId": "P-11", "ownerId": "maya",
+      "status": "In progress", "start": "2026-12-22", "durationDays": 3, "dependsOn": [], "due": "2026-12-24",
+      "nextAction": "Walk through the script with Theo and lock the final version.", "reminder": "2026-12-24T16:00:00+05:30"
+    },
+    {
+      "id": "T-198", "title": "Correct time zones in the daily export", "projectId": "P-12", "ownerId": "theo",
+      "status": "In review", "start": "2026-12-17", "durationDays": 3, "dependsOn": [], "due": "2026-12-21",
+      "nextAction": "Review the fix against last week's export.", "reminder": "2026-12-24T11:00:00+05:30"
+    },
+    {
+      "id": "T-211", "title": "Finalize the supplier document checklist", "projectId": "P-13", "ownerId": "priya",
+      "status": "Blocked", "start": null, "durationDays": null, "dependsOn": [], "due": null,
+      "nextAction": "Get the client's decision on required documents.", "reminder": "2026-12-28T10:00:00+05:30"
+    },
+    {
+      "id": "T-207", "title": "Send the demo recap and next steps", "projectId": "P-11", "ownerId": "jonas",
+      "status": "To do", "start": "2026-12-31", "durationDays": 1, "dependsOn": ["T-204"], "due": "2026-12-31",
+      "nextAction": "Prepare the recap template before the demo.", "reminder": null
+    },
+    {
+      "id": "T-189", "title": "Set up the booking demo environment", "projectId": "P-11", "ownerId": "theo",
+      "status": "Done", "start": "2026-12-16", "durationDays": 2, "dependsOn": [], "due": "2026-12-17",
+      "nextAction": null, "reminder": null
+    }
+  ],
+  "demos": [
+    {
+      "id": "D-032", "title": "Booking flow walkthrough", "clientId": "C-01", "projectId": "P-11", "ownerId": "maya",
+      "startsAt": "2026-12-30T10:30:00+05:30", "timeZone": "Asia/Kolkata",
+      "attendees": ["Maya Rao", "Theo Lindqvist", "Fable Harbor operations team"],
+      "agenda": ["Create a booking", "Reschedule and cancel", "Questions and next steps"],
+      "checklist": [
+        { "label": "Demo environment is running", "done": true },
+        { "label": "Sample bookings are loaded", "done": true },
+        { "label": "Final script is confirmed", "done": false }
+      ],
+      "clientNotes": "We will cover booking, rescheduling and cancellation.",
+      "internalNotes": "Keep the reporting questions for a separate session.",
+      "completed": false, "outcome": null, "followUpTaskId": "T-207", "noFollowUpReason": null
+    },
+    {
+      "id": "D-027", "title": "Reports overview", "clientId": "C-02", "projectId": "P-12", "ownerId": "theo",
+      "startsAt": "2026-12-10T15:00:00+05:30", "timeZone": "Asia/Kolkata",
+      "attendees": ["Theo Lindqvist", "Juniper Lane reporting team"],
+      "agenda": ["Daily export", "Saved filters"],
+      "checklist": [{ "label": "Demo environment is running", "done": true }, { "label": "Sample reports are loaded", "done": true }],
+      "clientNotes": "Saved filters were accepted as shown.",
+      "internalNotes": "Watch the export time zone setting.",
+      "completed": true, "outcome": "The client accepted the reports overview.", "followUpTaskId": null, "noFollowUpReason": "All questions were answered in the session."
+    }
+  ],
+  "issues": [
+    {
+      "id": "I-031", "title": "Daily export shows the wrong time zone", "product": "Reports", "projectId": "P-12",
+      "component": "Export", "status": "Resolved", "creatorId": "jonas", "assigneeId": "theo", "contributorIds": ["maya"],
+      "createdAt": "2026-11-12T09:20:00+05:30", "resolvedAt": "2026-11-16T17:45:00+05:30",
+      "resolution": "The export now uses the project's time zone instead of the server's.", "resolutionVerified": true,
+      "relatedIssueIds": [], "relatedTaskIds": ["T-198"],
+      "comments": [
+        { "authorId": "jonas", "at": "2026-11-12T09:25:00+05:30", "visibility": "client", "text": "Export times are five and a half hours behind." },
+        { "authorId": "theo", "at": "2026-11-16T17:40:00+05:30", "visibility": "internal", "text": "The scheduled job was ignoring the project setting." }
+      ]
+    }
+  ],
+  "dailyUpdates": [
+    {
+      "id": "U-118", "authorId": "maya", "taskId": "T-204", "projectId": "P-11",
+      "completed": "Drafted the demo script.", "progress": "Script is ready for review.",
+      "blockers": "", "nextAction": "Review the script with Theo.",
+      "at": "2026-12-23T18:05:00+05:30", "timeZone": "Asia/Kolkata"
+    }
+  ]
+}
