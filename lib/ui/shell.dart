@@ -216,6 +216,12 @@ class PageFrame extends StatelessWidget {
     final forClient = AppScope.of(context).forClient;
     final wide = !forClient && MediaQuery.sizeOf(context).width >= wideWidth;
     final isDetail = ModalRoute.of(context)?.isFirst == false;
+    // Only a room fills the page with a [body].
+    final chat =
+        !forClient &&
+        AppScope.of(context).warRooms &&
+        body == null &&
+        context.findAncestorWidgetOfExactType<WarRoomsPage>() == null;
     final scaffold = Scaffold(
       extendBodyBehindAppBar: true,
       drawer: wide || isDetail || forClient
@@ -247,6 +253,10 @@ class PageFrame extends StatelessWidget {
                 ),
               ),
             ),
+      // Typing on a small phone needs the room.
+      floatingActionButton: chat && MediaQuery.viewInsetsOf(context).bottom == 0
+          ? const _ChatButton()
+          : null,
       backgroundColor: Colors.transparent,
       body: Builder(
         builder: (context) {
@@ -270,7 +280,8 @@ class PageFrame extends StatelessWidget {
                   side + inset.left,
                   inset.top + 16,
                   side + inset.right,
-                  inset.bottom + 32,
+                  // The last card can scroll clear of the chat button.
+                  inset.bottom + (chat ? 88 : 32),
                 ),
                 children: children,
               );
@@ -297,6 +308,36 @@ class PageFrame extends StatelessWidget {
               child: ClipRect(child: scaffold),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The chat in the corner of every page, as on the website.
+class _ChatButton extends StatelessWidget {
+  const _ChatButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AppScope.of(context);
+    final unread = store.unreadMessages;
+    return Stack(
+      children: [
+        AutoRefresh(store.refreshRooms),
+        FloatingActionButton(
+          tooltip: 'Chat, $unread unread',
+          backgroundColor: AppColors.emerald,
+          foregroundColor: Colors.white,
+          onPressed: () => open(context, const WarRoomsPage()),
+          child: ExcludeSemantics(
+            child: Badge(
+              isLabelVisible: unread > 0,
+              backgroundColor: AppColors.amberText,
+              label: Text(unread > 99 ? '99+' : '$unread'),
+              child: const Icon(Icons.forum_outlined),
+            ),
+          ),
         ),
       ],
     );
@@ -812,9 +853,7 @@ class Sidebar extends StatelessWidget {
             _NavItem(
               page,
               active: page == current,
-              count: page == AppPage.rooms
-                  ? store.rooms.fold(0, (sum, r) => sum + r.unread)
-                  : 0,
+              count: page == AppPage.rooms ? store.unreadMessages : 0,
             ),
           ],
         ],

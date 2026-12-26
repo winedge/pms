@@ -46,3 +46,13 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Keys: each developer gets these two files from Firebase
+google-services.json
+GoogleService-Info.plist
+*.p8
+*.p12
+.env*
+
+# Internal working notes
+/design/

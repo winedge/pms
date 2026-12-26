@@ -221,6 +221,8 @@ class PmsStore extends ChangeNotifier {
 
   Future<void> refreshRooms() async {}
 
+  int get unreadMessages => rooms.fold(0, (sum, r) => sum + r.unread);
+
   Future<Room> loadRoom(String id) async => rooms.firstWhere((r) => r.id == id);
 
   /// The latest messages, or the ones next to a number. The flag tells whether

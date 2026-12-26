@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -15,8 +16,13 @@ import 'ui/login.dart';
 import 'ui/shell.dart';
 
 /// Set with --dart-define=PMS_API_URL=... Without it, the app is the preview
-/// and needs no sign-in.
-const _apiUrl = String.fromEnvironment('PMS_API_URL');
+/// and needs no sign-in. A release build stops there: the failing cast is a
+/// compile error that shows the text.
+const _givenUrl = String.fromEnvironment('PMS_API_URL');
+const _apiUrl = kReleaseMode && _givenUrl == ''
+    ? 'PMS_API_URL is missing. Build with --dart-define=PMS_API_URL=<server address>, see PLAY-STORE.md'
+          as Never
+    : _givenUrl;
 
 void main() => runApp(
   PmsApp(

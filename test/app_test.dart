@@ -13,6 +13,7 @@ import 'package:accentrix_pms/data/models.dart';
 import 'package:accentrix_pms/data/store.dart';
 import 'package:accentrix_pms/main.dart';
 import 'package:accentrix_pms/ui/shell.dart';
+import 'package:accentrix_pms/ui/projects.dart';
 import 'package:accentrix_pms/ui/war_room.dart';
 import 'package:accentrix_pms/ui/widgets.dart';
 import 'package:accentrix_pms/ui/work.dart';
@@ -771,6 +772,33 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('1 new · @you'), findsNothing);
+  });
+
+  testWidgets('the chat bubble opens the rooms over any page', (tester) async {
+    final store = await start(tester);
+    final bubble = find.byType(FloatingActionButton);
+    expect(find.byTooltip('Chat, 1 unread'), findsOneWidget);
+    // It stays above the button at the bottom of a page.
+    await goToPage(tester, AppPage.projects);
+    await tester.tap(find.text('Booking Portal'));
+    await tester.pumpAndSettle();
+    expect(bubble, findsOneWidget);
+    await tester.tap(bubble);
+    await tester.pumpAndSettle();
+    expect(find.byType(WarRoomsPage), findsOneWidget);
+    expect(bubble, findsNothing);
+    await tester.tap(find.text('Booking Portal'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RoomView), findsOneWidget);
+    expect(bubble, findsNothing);
+    expect(store.rooms.first.unread, 0);
+    // Back to the page it was opened from.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(ProjectPage), findsOneWidget);
+    expect(find.byTooltip('Chat, 0 unread'), findsOneWidget);
   });
 
   testWidgets('a room is written in, read back and closed', (tester) async {
