@@ -205,6 +205,15 @@ void main() {
     (t, s) async => open(ctx(t), DemoPage(s.demos.first.id)).ignore(),
   );
   screen(
+    '52-demo-edit',
+    (t, s) async => open(ctx(t), EditDemoPage(s.demos.first)).ignore(),
+  );
+  screen('53-demo-files', (t, s) async {
+    open(ctx(t), DemoPage(s.demos.first.id)).ignore();
+    await t.pumpAndSettle();
+    await show(t, find.text('Attachments'));
+  });
+  screen(
     '12-outcome',
     (t, s) async => open(ctx(t), OutcomePage(s.demos.first.id)).ignore(),
   );

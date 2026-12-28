@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:accentrix_pms/ui/attachments.dart';
 import 'package:accentrix_pms/ui/board.dart';
 import 'package:accentrix_pms/ui/clients.dart';
 import 'package:accentrix_pms/ui/comments.dart';
@@ -670,7 +671,7 @@ void main() {
     await tester.pumpAndSettle();
     final demo = store.demos.last;
     expect(demo.agenda, ['Points screen', 'Questions']);
-    expect((demo.projectId, demo.attendees.single), (project.id, 'Rosa'));
+    expect((demo.projectId, demo.attendees.single.name), (project.id, 'Rosa'));
     expect(demo.startsAt.hour, 9);
   });
 
@@ -1190,6 +1191,61 @@ void main() {
     open(tester.element(find.byType(TaskPage)), const NewProjectPage());
     await tester.pumpAndSettle();
     expect(await reloadsIn(10), 0, reason: 'form open');
+  });
+
+  testWidgets('a demo is edited, and only its notes once it is over', (
+    tester,
+  ) async {
+    final store = await start(tester);
+    final field = find.byType(TextFormField);
+    Future<void> edit(Demo demo, String button) async {
+      open(tester.element(find.byType(HomePage)), DemoPage(demo.id)).ignore();
+      await tester.pumpAndSettle();
+      await show(tester, find.text(button));
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+    }
+
+    await edit(store.demos.first, 'Edit demo');
+    expect(field, findsNWidgets(5));
+    await tester.enterText(field.at(0), 'Create a booking\n\nPrices');
+    await tester.enterText(field.at(1), 'Rosa');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    final demo = store.demos.first;
+    expect(demo.agenda, ['Create a booking', 'Prices']);
+    expect(demo.attendees.map((a) => (a.name, a.client)), [
+      ('Rosa', true),
+      ('Maya Rao', false),
+      ('Theo Lindqvist', false),
+    ]);
+    expect(demo.internalNotes, startsWith('Keep the reporting'));
+    expect(find.byType(DemoPage), findsOneWidget);
+    await show(tester, find.byType(AttachmentsCard));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await edit(store.demos.last, 'Edit notes');
+    expect(field, findsNWidgets(2));
+    await tester.enterText(field.at(0), '');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    expect(store.demos.last.clientNotes, isNull);
+    expect(store.demos.last.agenda, hasLength(2));
+  });
+
+  testWidgets('a task shows its estimate', (tester) async {
+    final store = await start(tester);
+    open(
+      tester.element(find.byType(HomePage)),
+      const TaskPage('T-204'),
+    ).ignore();
+    await tester.pumpAndSettle();
+    expect(
+      find.text('2 to 3.5 hours · The last two demo scripts'),
+      findsOneWidget,
+    );
+    expect(store.tasks.last.estimate, isNull);
   });
 
   testWidgets('a demo can be canceled with a reason', (tester) async {

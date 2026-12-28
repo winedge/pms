@@ -372,7 +372,10 @@ class PmsStore extends ChangeNotifier {
       'ownerId': ownerId,
       'startsAt': startsAt.toIso8601String(),
       'timeZone': timeZone,
-      'attendees': [...clientPeople, ...teamPeople],
+      'attendees': [
+        for (final name in clientPeople) {'name': name, 'side': 'client'},
+        for (final name in teamPeople) {'name': name, 'side': 'internal'},
+      ],
       'agenda': agenda,
       'checklist': [
         for (final c in checklist) {'label': c, 'done': false},
@@ -585,6 +588,21 @@ class PmsStore extends ChangeNotifier {
   }
 
   // Demos
+
+  Future<void> editDemo(
+    Demo d, {
+    required List<String> agenda,
+    required List<Attendee> attendees,
+    required String? clientNotes,
+    required String? internalNotes,
+  }) async {
+    d
+      ..agenda = agenda
+      ..attendees = attendees
+      ..clientNotes = clientNotes
+      ..internalNotes = internalNotes;
+    notifyListeners();
+  }
 
   Future<void> toggleCheck(Demo d, CheckItem c) async {
     c.done = !c.done;

@@ -458,10 +458,6 @@ class LiveStore extends PmsStore {
       ...d,
       'startsAt': _wallText(d['startsAt']),
       'timeZone': _zone.name,
-      'attendees': [
-        for (final a in d['attendees'])
-          a['role'] == null ? a['name'] : '${a['name']} (${a['role']})',
-      ],
       'outcome': d['minutes'],
       'reason': d['whoMissed'] ?? d['reason'],
     };
@@ -744,6 +740,29 @@ class LiveStore extends PmsStore {
     'clientNotes': clientNotes,
     'internalNotes': internalNotes,
   }, _putDemo);
+
+  @override
+  Future<void> editDemo(
+    Demo d, {
+    required List<String> agenda,
+    required List<Attendee> attendees,
+    required String? clientNotes,
+    required String? internalNotes,
+  }) async {
+    // Only what changed: a demo that is over takes nothing but notes.
+    final changes = {
+      if (!listEquals(agenda, d.agenda)) 'agenda': agenda,
+      if (!setEquals({...attendees}, {...d.attendees}))
+        'attendees': [for (final a in attendees) a.toJson()],
+      if (clientNotes != d.clientNotes) 'clientNotes': clientNotes,
+      if (internalNotes != d.internalNotes) 'internalNotes': internalNotes,
+    };
+    if (changes.isEmpty) return;
+    await _save('PATCH', '/demos/${d.id}', {
+      'version': d.version,
+      ...changes,
+    }, _putDemo);
+  }
 
   @override
   DateTime? dueOf(Task t) => t.due;

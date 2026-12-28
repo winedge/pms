@@ -468,3 +468,120 @@ class _NewDemoPageState extends State<NewDemoPage> {
     );
   }
 }
+
+/// Changes what a demo is about. Its time moves with "Reschedule" instead.
+class EditDemoPage extends StatefulWidget {
+  /// Keeps the demo as it was when the form opened, so the server refuses to
+  /// overwrite what someone else changed since.
+  const EditDemoPage(this.demo, {super.key});
+  final Demo demo;
+
+  @override
+  State<EditDemoPage> createState() => _EditDemoPageState();
+}
+
+class _EditDemoPageState extends State<EditDemoPage> {
+  final _form = GlobalKey<FormState>();
+  late final _demo = widget.demo;
+  late final _agenda = TextEditingController(text: _demo.agenda.join('\n'));
+  late final _clientPeople = TextEditingController(text: _names(client: true));
+  late final _teamPeople = TextEditingController(text: _names(client: false));
+  late final _clientNotes = TextEditingController(text: _demo.clientNotes);
+  late final _internalNotes = TextEditingController(text: _demo.internalNotes);
+
+  String _names({required bool client}) => _demo.attendees
+      .where((a) => a.client == client)
+      .map((a) => a.name)
+      .join('\n');
+
+  /// People whose name stays keep their role and attendance.
+  List<Attendee> _people(TextEditingController names, {required bool client}) {
+    final known = _demo.attendees.where((a) => a.client == client).toList();
+    return [
+      for (final name in _lines(names))
+        switch (known.indexWhere((a) => a.name == name)) {
+          -1 => Attendee(name, client: client),
+          final at => known.removeAt(at),
+        },
+    ];
+  }
+
+  @override
+  void dispose() {
+    for (final c in [
+      _agenda,
+      _clientPeople,
+      _teamPeople,
+      _clientNotes,
+      _internalNotes,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save(PmsStore store) async {
+    if (!_form.currentState!.validate()) return;
+    final open = _demo.isScheduled;
+    final saved = await attempt(
+      context,
+      () => store.editDemo(
+        _demo,
+        agenda: open ? _lines(_agenda) : _demo.agenda,
+        attendees: open
+            ? [
+                ..._people(_clientPeople, client: true),
+                ..._people(_teamPeople, client: false),
+              ]
+            : _demo.attendees,
+        clientNotes: _orNull(_clientNotes),
+        internalNotes: _orNull(_internalNotes),
+      ),
+    );
+    if (!saved || !mounted) return;
+    showNote(context, '${_demo.code} saved');
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AppScope.of(context);
+    return Form(
+      key: _form,
+      child: PageFrame(
+        title: 'Edit ${_demo.code}',
+        bottom: GlassButton(
+          'Save changes',
+          onPressed: store.busy ? null : () => _save(store),
+        ),
+        children: [
+          if (_demo.isScheduled) ...[
+            textField('Agenda', _agenda, lines: 3, hint: 'One item per line'),
+            textField(
+              'Client attendees',
+              _clientPeople,
+              required: false,
+              lines: 2,
+              hint: 'One name per line',
+            ),
+            textField(
+              'Team attendees',
+              _teamPeople,
+              required: false,
+              lines: 2,
+              hint: 'One name per line',
+            ),
+          ],
+          textField('Client notes', _clientNotes, required: false, lines: 2),
+          textField(
+            'Internal notes',
+            _internalNotes,
+            required: false,
+            lines: 2,
+            hint: 'Only your team can see this',
+          ),
+        ],
+      ),
+    );
+  }
+}

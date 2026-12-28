@@ -232,6 +232,11 @@ class Task extends Entity {
       status = TaskStatus.parse(j['status']),
       start = _day(j['start']),
       durationDays = j['durationDays'],
+      estimate = switch (j['estimate']) {
+        {'low': final low, 'high': final high, 'basis': final basis} =>
+          '$low to $high hours · $basis',
+        _ => null,
+      },
       dependsOn = _strings(j['dependsOn']),
       nextAction = j['nextAction'],
       due = _day(j['dueDate']),
@@ -252,6 +257,9 @@ class Task extends Entity {
   /// The status changes this person may make now. A finished task stays closed.
   List<TaskStatus> get next => isDone ? const [] : _next ?? status.next;
   final String? nextAction;
+
+  /// The team's own range and what it is based on.
+  final String? estimate;
   TaskStatus status;
   DateTime? start;
   int? durationDays;
@@ -265,6 +273,35 @@ class CheckItem {
   CheckItem.fromJson(Json j) : label = j['label'], done = j['done'];
   final String label;
   bool done;
+}
+
+class Attendee {
+  const Attendee(this.name, {required this.client})
+    : role = null,
+      invited = true,
+      attended = null;
+  Attendee.fromJson(Json j)
+    : name = j['name'],
+      role = j['role'],
+      client = j['side'] == 'client',
+      invited = j['invited'] ?? true,
+      attended = j['attended'];
+  final String name;
+  final String? role;
+
+  /// From the client, not from the team.
+  final bool client, invited;
+  final bool? attended;
+
+  String get label => role == null ? name : '$name ($role)';
+
+  Json toJson() => {
+    'name': name,
+    'role': role,
+    'side': client ? 'client' : 'internal',
+    'invited': invited,
+    'attended': attended,
+  };
 }
 
 class Decision {
@@ -327,7 +364,7 @@ class Demo extends Entity {
       ownerId = j['ownerId'],
       startsAt = parseWallTime(j['startsAt']),
       timeZone = j['timeZone'],
-      attendees = _strings(j['attendees']),
+      attendees = [for (final a in j['attendees']) Attendee.fromJson(a)],
       agenda = _strings(j['agenda']),
       checklist = [for (final c in j['checklist']) CheckItem.fromJson(c)],
       clientNotes = j['clientNotes'],
@@ -348,9 +385,10 @@ class Demo extends Entity {
   final String title, clientId, projectId, ownerId, timeZone;
 
   /// [internalNotes] is also null for people who may not see them.
-  final String? clientNotes, internalNotes;
+  String? clientNotes, internalNotes;
   final DateTime startsAt;
-  final List<String> attendees, agenda;
+  List<Attendee> attendees;
+  List<String> agenda;
   final List<CheckItem> checklist;
   final String? rescheduledFromId;
   DemoStatus status;

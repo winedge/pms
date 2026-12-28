@@ -9,7 +9,7 @@ import 'shell.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// Files on one task or issue.
+/// Files on one record.
 class AttachmentsCard extends StatelessWidget {
   const AttachmentsCard(
     this.type,

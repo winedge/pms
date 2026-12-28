@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../data/store.dart';
+import 'attachments.dart';
 import 'comments.dart';
 import 'create.dart';
 import 'projects.dart';
@@ -249,9 +250,18 @@ class _DemoPageState extends State<DemoPage> {
             'When': '${formatDateTime(d.startsAt)} (${d.timeZone})',
             'Project': store.projectName(d.projectId),
             'Owner': store.nameOf(d.ownerId),
-            'Attendees': d.attendees.join(', '),
+            'Attendees': d.attendees.map((a) => a.label).join(', '),
             'Agenda': d.agenda.join('\n'),
           }),
+          if (d.allows('edit'))
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => open(context, EditDemoPage(d)),
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: Text(d.isScheduled ? 'Edit demo' : 'Edit notes'),
+              ),
+            ),
           AppCard(
             title: 'Environment ready',
             trailing: Text(
@@ -336,6 +346,7 @@ class _DemoPageState extends State<DemoPage> {
                 ),
               ],
             ),
+          if (d.allows('edit')) AttachmentsCard(RecordType.demo, d.id),
           CommentsCard(RecordType.demo, d.id, canAdd: d.allows('edit')),
         ],
       ),

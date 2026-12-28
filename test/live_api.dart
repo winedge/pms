@@ -595,6 +595,27 @@ void main() {
       expect(demo('D-032').checklist.last.done, !before);
       await asha.toggleCheck(demo('D-032'), demo('D-032').checklist.last);
       expect(demo('D-032').allows('complete'), isFalse);
+      final old = demo('D-032');
+      Future<void> edit(Demo d, List<String> agenda) => asha.editDemo(
+        d,
+        agenda: agenda,
+        attendees: d.attendees,
+        clientNotes: d.clientNotes,
+        internalNotes: d.internalNotes,
+      );
+      await edit(old, [...old.agenda, mark]);
+      expect(demo('D-032').agenda.last, mark);
+      await expectLater(edit(old, [mark]), throwsA(isA<ApiException>()));
+      await edit(demo('D-032'), old.agenda);
+      await asha.attach(
+        RecordType.demo,
+        old.id,
+        'check.txt',
+        Uint8List.fromList(utf8.encode(mark)),
+      );
+      final file = asha.attachmentsFor(old.id).first;
+      expect(utf8.decode(await asha.download(file)), mark);
+      await asha.removeAttachment(file);
     }
     final started = demo('D-033');
     if (started.isScheduled) {

@@ -1,6 +1,6 @@
 # Accentrix PMS app: Play Store release
 
-Flutter 3.47.1, Dart 3.13.1, JDK 17. Version 0.1.9 (build 10). Android package: `com.accentrix.accentrix_pms`.
+Flutter 3.47.1, Dart 3.13.1, JDK 17. Version 0.1.10 (build 11). Android package: `com.accentrix.accentrix_pms`.
 
 ## Before the first build
 

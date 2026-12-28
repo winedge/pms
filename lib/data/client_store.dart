@@ -126,7 +126,7 @@ class ClientStore extends PmsStore {
               'ownerId': '',
               'startsAt': _wall(d['startsAt']).toIso8601String(),
               'timeZone': timeZone,
-              'attendees': const <String>[],
+              'attendees': const [],
               'checklist': const [],
               'can': const <String>[],
             }),

@@ -299,6 +299,7 @@ class TaskPage extends StatelessWidget {
           Facts({
             'Client': store.clientName(project?.clientId),
             'Project': store.projectName(t.projectId),
+            'Estimate': t.estimate ?? 'None',
             'Reminder': reminder == null || !t.isOpen
                 ? 'None'
                 : '${formatDateTime(reminder.at)} (${store.timeZone})',

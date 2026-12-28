@@ -52,7 +52,7 @@
   ],
   "tasks": [
     {
-      "id": "T-204", "title": "Confirm the booking demo script", "projectId": "P-11", "ownerId": "maya",
+      "id": "T-204", "title": "Confirm the booking demo script", "estimate": { "low": 2, "high": 3.5, "basis": "The last two demo scripts" }, "projectId": "P-11", "ownerId": "maya",
       "status": "In progress", "start": "2026-12-22", "durationDays": 3, "dependsOn": [], "due": "2026-12-24",
       "nextAction": "Walk through the script with Theo and lock the final version.", "reminder": "2026-12-24T16:00:00+05:30"
     },
@@ -81,7 +81,7 @@
     {
       "id": "D-032", "title": "Booking flow walkthrough", "clientId": "C-01", "projectId": "P-11", "ownerId": "maya",
       "startsAt": "2026-12-30T10:30:00+05:30", "timeZone": "Asia/Kolkata",
-      "attendees": ["Maya Rao", "Theo Lindqvist", "Fable Harbor operations team"],
+      "attendees": [{ "name": "Maya Rao", "side": "internal" }, { "name": "Theo Lindqvist", "side": "internal" }, { "name": "Fable Harbor operations team", "side": "client" }],
       "agenda": ["Create a booking", "Reschedule and cancel", "Questions and next steps"],
       "checklist": [
         { "label": "Demo environment is running", "done": true },
@@ -95,7 +95,7 @@
     {
       "id": "D-027", "title": "Reports overview", "clientId": "C-02", "projectId": "P-12", "ownerId": "theo",
       "startsAt": "2026-12-10T15:00:00+05:30", "timeZone": "Asia/Kolkata",
-      "attendees": ["Theo Lindqvist", "Juniper Lane reporting team"],
+      "attendees": [{ "name": "Theo Lindqvist", "side": "internal" }, { "name": "Juniper Lane reporting team", "side": "client" }],
       "agenda": ["Daily export", "Saved filters"],
       "checklist": [{ "label": "Demo environment is running", "done": true }, { "label": "Sample reports are loaded", "done": true }],
       "clientNotes": "Saved filters were accepted as shown.",
