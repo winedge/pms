@@ -1,7 +1,7 @@
 name: accentrix_pms
 description: "Accentrix PMS mobile app."
 publish_to: 'none'
-version: 0.1.10+11
+version: 1.0.2+12
 
 environment:
   sdk: ^3.13.1

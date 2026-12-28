@@ -1,10 +1,10 @@
 # Accentrix PMS app: Play Store release
 
-Flutter 3.47.1, Dart 3.13.1, JDK 17. Version 0.1.10 (build 11). Android package: `com.accentrix.accentrix_pms`.
+Flutter 3.47.1, Dart 3.13.1, JDK 17. Version 1.0.2 (build 12). Android package: `com.accentrix.pms`.
 
 ## Before the first build
 
-1. **Firebase file.** `android/app/google-services.json` is left out on purpose, and the build fails without it. Download it from the Firebase console (Project settings, Android app `com.accentrix.accentrix_pms`). The project owner can give access. Don't commit it to a public repository.
+1. **Firebase file.** `android/app/google-services.json` is left out on purpose, and the build fails without it. Download it from the Firebase console (Project settings, Android app `com.accentrix.pms`). The project owner can give access. Don't commit it to a public repository.
 2. **Signing key.** Release builds still use the temporary debug key, which Google Play refuses. Create an upload key, keep it and its passwords outside the project, and set it as `signingConfig` for `release` in `android/app/build.gradle.kts`: https://docs.flutter.dev/deployment/android#sign-the-app. The project owner should keep a safe copy of the key.
 
 ## Build

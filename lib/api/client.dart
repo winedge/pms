@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Must match the version in pubspec.yaml; a test checks it.
-const appVersion = '0.1.10';
+const appVersion = '1.0.2';
 
 /// A failed request. [code] comes from docs/api/contract-v1.md, or is
 /// [offline] when the server could not be reached.
