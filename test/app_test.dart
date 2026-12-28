@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:accentrix_pms/brand.dart';
 import 'package:accentrix_pms/ui/attachments.dart';
 import 'package:accentrix_pms/ui/board.dart';
 import 'package:accentrix_pms/ui/clients.dart';
@@ -211,6 +212,23 @@ Future<void> show(WidgetTester tester, Finder f) async {
 }
 
 void main() {
+  // Run again for N2N: flutter test --dart-define-from-file=brands/n2n.json
+  testWidgets('the menu shows only its own brand', (tester) async {
+    await start(tester);
+    await tester.tap(find.byTooltip('Open menu'));
+    await tester.pumpAndSettle();
+    final logo = tester.widget<Image>(find.byType(Image));
+    expect(logo.semanticLabel, isN2n ? 'N2N Solutions' : 'Accentrix');
+    expect(
+      (logo.image as AssetImage).assetName,
+      isN2n ? 'assets/logo-n2n.png' : 'assets/logo.png',
+    );
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).title,
+      isN2n ? 'N2N PMS' : 'Accentrix PMS',
+    );
+  });
+
   for (final (name, size, scale) in [
     ('phone', const Size(390, 844), 1.0),
     ('small phone with large text', const Size(320, 640), 2.0),

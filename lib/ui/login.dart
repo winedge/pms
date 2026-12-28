@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
 import '../api/client.dart';
 import '../data/session.dart';
 import 'home.dart';
@@ -7,8 +8,8 @@ import 'account.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// Quieter text that stays readable over the green glow.
-const _soft = Color(0xD9E6F4EE);
+/// Quieter text that stays readable over the glow.
+const _soft = AppColors.loginSoft;
 
 class PmsMaterialApp extends StatelessWidget {
   const PmsMaterialApp({super.key, this.navigator, required this.home});
@@ -17,7 +18,7 @@ class PmsMaterialApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Accentrix PMS',
+    title: brandName,
     navigatorKey: navigator,
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
@@ -107,7 +108,7 @@ class MessagePage extends StatelessWidget {
   );
 }
 
-/// Dark green page with the logo, used before anyone is signed in.
+/// Dark page with the logo, used before anyone is signed in.
 class _DarkPage extends StatelessWidget {
   const _DarkPage({required this.children});
   final List<Widget> children;
@@ -131,8 +132,8 @@ class _DarkPage extends StatelessWidget {
         const DecoratedBox(
           decoration: BoxDecoration(gradient: AppColors.heroGradient),
         ),
-        _glow(const Alignment(1.1, -.9), const Color(0x8010B981)),
-        _glow(const Alignment(-1.2, .9), const Color(0x4D34D399)),
+        _glow(const Alignment(1.1, -.9), AppColors.glowDeep.withAlpha(0x80)),
+        _glow(const Alignment(-1.2, .9), AppColors.glow.withAlpha(0x4D)),
         const DriftingWaves(),
         SafeArea(
           child: Center(
@@ -148,10 +149,10 @@ class _DarkPage extends StatelessWidget {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Image.asset(
-                          'assets/logo.png',
-                          width: 190,
-                          height: 19,
-                          semanticLabel: 'Accentrix',
+                          brandLogo,
+                          width: loginLogoSize.width,
+                          height: loginLogoSize.height,
+                          semanticLabel: brandCompany,
                         ),
                       ),
                       const SizedBox(height: 48),

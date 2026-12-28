@@ -446,9 +446,7 @@ class _BubbleState extends State<_Bubble> {
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: widget.mine
-              ? const Color(0xFFD3F5E6)
-              : const Color(0xEBFFFFFF),
+          color: widget.mine ? AppColors.myMessage : const Color(0xEBFFFFFF),
           border: Border.all(color: AppColors.line),
           borderRadius: BorderRadius.circular(16),
         ),

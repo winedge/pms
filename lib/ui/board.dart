@@ -45,11 +45,11 @@ class ViewSwitch extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(13),
                     side: board == asBoard
-                        ? const BorderSide(color: Color(0x6B10B981))
+                        ? const BorderSide(color: AppColors.selectedLine)
                         : BorderSide.none,
                   ),
                   backgroundColor: board == asBoard
-                      ? const Color(0xE6E3FBF0)
+                      ? AppColors.selectedFill
                       : null,
                   foregroundColor: board == asBoard
                       ? AppColors.emeraldDark
@@ -591,7 +591,7 @@ class _BoardCard extends StatelessWidget {
     child: ExcludeSemantics(
       child: CircleAvatar(
         radius: 12,
-        backgroundColor: const Color(0xFF0D332A),
+        backgroundColor: AppColors.heroMid,
         child: child,
       ),
     ),

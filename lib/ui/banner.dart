@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../brand.dart';
 import '../data/models.dart';
 import '../data/push.dart';
 import '../data/store.dart';
@@ -164,8 +165,8 @@ class _BannerState extends State<_Banner> with SingleTickerProviderStateMixin {
         'New comment',
         AppColors.mint,
       ),
-      'task_blocked' => (Icons.block, 'Blocked', const Color(0xFFFCD34D)),
-      _ => (Icons.notifications_none, 'Accentrix PMS', AppColors.mint),
+      'task_blocked' => (Icons.block, 'Blocked', AppColors.bannerWarning),
+      _ => (Icons.notifications_none, brandName, AppColors.mint),
     };
     // The notification only has a code. The names are already in the app.
     final store = widget.store;
@@ -205,7 +206,7 @@ class _BannerState extends State<_Banner> with SingleTickerProviderStateMixin {
         decoration: BoxDecoration(
           gradient: AppColors.heroGradient,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0x406EE7B7)),
+          border: Border.all(color: AppColors.mint.withAlpha(0x40)),
           boxShadow: const [
             BoxShadow(
               color: Color(0x4D091714),
@@ -269,7 +270,7 @@ class _BannerState extends State<_Banner> with SingleTickerProviderStateMixin {
                             style: const TextStyle(
                               fontSize: 12,
                               letterSpacing: 0,
-                              color: Color(0xFFB5CCC3),
+                              color: AppColors.bannerText,
                             ),
                           ),
                       ],
@@ -281,7 +282,7 @@ class _BannerState extends State<_Banner> with SingleTickerProviderStateMixin {
                     icon: const Icon(
                       Icons.close,
                       size: 20,
-                      color: Color(0xFFB5CCC3),
+                      color: AppColors.bannerText,
                     ),
                   ),
                 ],

@@ -18,6 +18,17 @@ Always pass `PMS_API_URL`: a release build stops with an error without it. A deb
 
 `test/live_api.dart` and `test/screenshots.dart` are extra tools and are not part of `flutter test`. The first needs the backend running locally.
 
+## N2N PMS, the second app
+
+The same code also makes the N2N Solutions app: ID `com.n2nsolutions.pms`, name "N2N PMS", its own logo, colours and server. Use the settings file instead of `--dart-define`:
+
+    flutter test --dart-define-from-file=brands/n2n.json
+    flutter build appbundle --release --target-platform android-arm,android-arm64 --dart-define-from-file=brands/n2n.json
+
+- Both apps are written to the same output file. Copy one away before building the other.
+- Notifications are off until N2N has its own Firebase project. Then put its `google_app_id`, `gcm_defaultSenderId`, `google_api_key` and `project_id` as strings in `android/app/src/n2n/res/values/firebase.xml`.
+- Android only for now. The iPhone project still has the Accentrix ID, name and icon.
+
 ## For the Play Console
 
 - Privacy policy: https://pms.45.129.87.201.nip.io/privacy.html

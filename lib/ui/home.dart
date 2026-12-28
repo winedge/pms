@@ -255,16 +255,16 @@ class _WavesPainter extends CustomPainter {
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(.64, -.6),
+        ..shader = RadialGradient(
+          center: const Alignment(.64, -.6),
           radius: .9,
-          colors: [Color(0x4734D399), Color(0x0034D399)],
+          colors: [AppColors.glow.withAlpha(0x47), AppColors.glow.withAlpha(0)],
         ).createShader(rect),
     );
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
-      ..color = const Color(0x2634D399);
+      ..color = AppColors.glow.withAlpha(0x26);
     final t = Curves.easeInOut.transform(drift.value);
     final w = size.width, h = size.height;
     for (var i = 0; i < 4; i++) {

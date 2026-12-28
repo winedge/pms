@@ -35,7 +35,7 @@ class ConfettiPainter extends CustomPainter {
     AppColors.emerald,
     AppColors.mint,
     AppColors.amber,
-    Color(0xFF0D332A),
+    AppColors.heroMid,
   ];
 
   @override

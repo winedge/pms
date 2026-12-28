@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
 import '../api/client.dart';
 import '../data/models.dart';
 import '../data/session.dart';
@@ -597,9 +598,18 @@ class _Backdrop extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          glow(const Alignment(.9, -.75), const Color(0x5C34D399)),
-          glow(const Alignment(-1, -.05), const Color(0x3310B981)),
-          glow(const Alignment(1, .9), const Color(0x4D6EE7B7)),
+          glow(
+            const Alignment(.9, -.75),
+            AppColors.glow.withAlpha(isN2n ? 0x2A : 0x5C),
+          ),
+          glow(
+            const Alignment(-1, -.05),
+            AppColors.glowDeep.withAlpha(isN2n ? 0x14 : 0x33),
+          ),
+          glow(
+            const Alignment(1, .9),
+            AppColors.mint.withAlpha(isN2n ? 0x22 : 0x4D),
+          ),
         ],
       ),
     );
@@ -713,7 +723,7 @@ class _Avatar extends StatelessWidget {
     final name = session?.me?.name ?? AppScope.of(context).me.name;
     final picture = CircleAvatar(
       radius: 16,
-      backgroundColor: const Color(0xFF0D332A),
+      backgroundColor: AppColors.heroMid,
       child: Text(
         initialsOf(name),
         textScaler: TextScaler.noScaling,
@@ -767,10 +777,10 @@ class Sidebar extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Image.asset(
-                'assets/logo.png',
-                width: 210,
-                height: 21,
-                semanticLabel: 'Accentrix',
+                brandLogo,
+                width: menuLogoSize.width,
+                height: menuLogoSize.height,
+                semanticLabel: brandCompany,
               ),
             ),
           ),
@@ -888,8 +898,11 @@ class _NavItem extends StatelessWidget {
             color: active ? AppColors.navLine : Colors.transparent,
           ),
           gradient: active
-              ? const LinearGradient(
-                  colors: [Color(0x2E10B981), Color(0x0A10B981)],
+              ? LinearGradient(
+                  colors: [
+                    AppColors.glowDeep.withAlpha(0x2E),
+                    AppColors.glowDeep.withAlpha(0x0A),
+                  ],
                 )
               : null,
         ),
@@ -904,7 +917,7 @@ class _NavItem extends StatelessWidget {
             Icon(
               page.icon,
               size: 20,
-              color: active ? AppColors.mint : const Color(0xFFD4E8E0),
+              color: active ? AppColors.mint : AppColors.navText,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -913,7 +926,7 @@ class _NavItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                  color: active ? AppColors.onDark : const Color(0xFFD4E8E0),
+                  color: active ? AppColors.onDark : AppColors.navText,
                 ),
               ),
             ),

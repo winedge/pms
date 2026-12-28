@@ -1,9 +1,20 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
-    id("com.google.gms.google-services")
+    id("com.google.gms.google-services") apply false
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Flutter hands over its --dart-define values here, each one in base64.
+val brand = (findProperty("dart-defines") as String?).orEmpty().split(",")
+    .map { String(Base64.getDecoder().decode(it)) }
+    .firstOrNull { it.startsWith("PMS_BRAND=") }?.substringAfter("=") ?: "accentrix"
+require(brand in listOf("accentrix", "n2n")) { "Unknown PMS_BRAND: $brand" }
+
+// N2N has its own Firebase project, in src/n2n/res/values/firebase.xml.
+if (brand == "accentrix") apply(plugin = "com.google.gms.google-services")
 
 android {
     namespace = "com.accentrix.accentrix_pms"
@@ -17,7 +28,8 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.accentrix.pms"
+        applicationId = if (brand == "n2n") "com.n2nsolutions.pms" else "com.accentrix.pms"
+        manifestPlaceholders["appName"] = if (brand == "n2n") "N2N PMS" else "Accentrix PMS"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,6 +41,10 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
+
+    // Files here replace the ones in src/main with the same name.
+    if (brand == "n2n") sourceSets.getByName("release").res.srcDir("src/n2n/res")
+    if (brand == "n2n") sourceSets.getByName("debug").res.srcDir("src/n2n/res")
 
     buildTypes {
         release {

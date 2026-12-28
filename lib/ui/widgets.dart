@@ -123,7 +123,7 @@ class GlassTabs extends StatelessWidget {
             borderRadius: BorderRadius.circular(13),
             border: Border.all(
               color: on
-                  ? const Color(0x6B10B981)
+                  ? AppColors.selectedLine
                   : index < 0
                   ? AppColors.fieldLine
                   : Colors.transparent,
@@ -132,7 +132,7 @@ class GlassTabs extends StatelessWidget {
                 ? const LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0xF2FFFFFF), Color(0xB8D1FAE5)],
+                    colors: [Color(0xF2FFFFFF), AppColors.selectedEnd],
                   )
                 : null,
           ),
@@ -141,7 +141,7 @@ class GlassTabs extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-              color: on ? AppColors.emeraldDark : const Color(0xFF33483F),
+              color: on ? AppColors.emeraldDark : AppColors.optionText,
             ),
           ),
         ),
@@ -230,7 +230,7 @@ class _GlassButtonState extends State<GlassButton> {
   @override
   Widget build(BuildContext context) {
     final colors = switch (widget.kind) {
-      ButtonKind.primary => const [Color(0x9EA7F3D0), Color(0x4D10B981)],
+      ButtonKind.primary => const [AppColors.primaryTop, AppColors.primaryEnd],
       ButtonKind.plain => const [Color(0xB3FFFFFF), Color(0x59FFFFFF)],
       ButtonKind.mint => const [AppColors.mint, AppColors.mint],
     };
@@ -243,7 +243,7 @@ class _GlassButtonState extends State<GlassButton> {
           border: Border.all(
             color: widget.kind == ButtonKind.plain
                 ? AppColors.fieldLine
-                : const Color(0x9900875A),
+                : AppColors.primaryLine,
           ),
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -255,7 +255,7 @@ class _GlassButtonState extends State<GlassButton> {
           onPressed: widget.onPressed,
           style: TextButton.styleFrom(
             foregroundColor: switch (widget.kind) {
-              ButtonKind.primary => const Color(0xFF004D34),
+              ButtonKind.primary => AppColors.primaryText,
               ButtonKind.plain => AppColors.text,
               ButtonKind.mint => AppColors.sidebar,
             },
@@ -413,7 +413,7 @@ class Pill extends StatelessWidget {
     final (background, text) = switch (tone) {
       AppColors.emerald => (AppColors.mintSoft, AppColors.emeraldDark),
       AppColors.amber => (AppColors.amberSoft, AppColors.amberText),
-      _ => (AppColors.slateSoft, const Color(0xFF475569)),
+      _ => (AppColors.slateSoft, AppColors.slateText),
     };
     final words = Text(
       label,
