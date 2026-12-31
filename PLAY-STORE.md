@@ -1,6 +1,6 @@
 # Accentrix PMS app: Play Store release
 
-Flutter 3.47.1, Dart 3.13.1, JDK 17. Version 1.0.2 (build 12). Android package: `com.accentrix.pms`.
+Flutter 3.47.1, Dart 3.13.1, JDK 17. Version 1.0.3 (build 13). Android package: `com.accentrix.pms`.
 
 ## Before the first build
 
@@ -39,6 +39,7 @@ The same code also makes the N2N Solutions app: ID `com.n2nsolutions.pms`, name 
 
 ## Good to know
 
+- From 1.0.3 the app asks people to update: on Android with Google Play's own screen, on iPhone with a message that opens the App Store. It asks at every start, and once a day if the app stays open. It needs no server setting. On Android it works only for apps installed from Google Play. Test it with the internal testing track: install one build from Play, upload a higher one, then open the app.
 - People who installed the app from a file must uninstall it once before installing it from Play, because the signing key changes.
 - The server address is temporary. A permanent web address is better before a public release, because the address is built into the app.
 - Keep both `android-arm` and `android-arm64` in the build command. Without `android-arm`, Google Play tells people with 32-bit Android, such as the Galaxy A13, that their device is not compatible. The iPhone app has never been built or tested. For its notifications, see `ios/PUSH-SETUP.md`; `ios/Runner/GoogleService-Info.plist` is left out on purpose and The project owner can give it.

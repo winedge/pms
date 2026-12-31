@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../brand.dart';
 import '../api/client.dart';
 import '../data/session.dart';
+import '../data/update.dart';
 import 'home.dart';
 import 'account.dart';
 import 'theme.dart';
@@ -22,7 +24,49 @@ class PmsMaterialApp extends StatelessWidget {
     navigatorKey: navigator,
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
+    builder: (_, child) => UpdatePrompt(child: child!),
     home: home,
+  );
+}
+
+/// Lies over every page, so signing in or out doesn't remove it.
+class UpdatePrompt extends StatelessWidget {
+  const UpdatePrompt({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: storeUpdate,
+    child: child,
+    builder: (_, page, child) => Stack(
+      children: [
+        child!,
+        if (page != null) ...[
+          const BlockSemantics(
+            child: ModalBarrier(dismissible: false, color: Colors.black54),
+          ),
+          AlertDialog(
+            title: const Text('Update available'),
+            content: const Text(
+              'A new version of $brandName is in the App Store.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => storeUpdate.value = null,
+                child: const Text('Later'),
+              ),
+              TextButton(
+                onPressed: () {
+                  storeUpdate.value = null;
+                  launchUrl(page, mode: LaunchMode.externalApplication);
+                },
+                child: const Text('Update'),
+              ),
+            ],
+          ),
+        ],
+      ],
+    ),
   );
 }
 

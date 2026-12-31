@@ -1,7 +1,7 @@
 name: accentrix_pms
 description: "Accentrix PMS mobile app."
 publish_to: 'none'
-version: 1.0.2+12
+version: 1.0.3+13
 
 environment:
   sdk: ^3.13.1
@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
+  in_app_update: ^5.0.0
   timezone: ^0.11.2
   url_launcher: ^6.3.3
 

@@ -10,6 +10,7 @@ import 'data/models.dart';
 import 'data/push.dart';
 import 'data/session.dart';
 import 'data/store.dart';
+import 'data/update.dart';
 import 'ui/banner.dart';
 import 'ui/client_app.dart';
 import 'ui/login.dart';
@@ -24,13 +25,16 @@ const _apiUrl = kReleaseMode && _givenUrl == ''
           as Never
     : _givenUrl;
 
-void main() => runApp(
-  PmsApp(
-    session: _apiUrl.isEmpty
-        ? null
-        : (Session(ApiClient(Uri.parse(_apiUrl)))..restore()),
-  ),
-);
+void main() {
+  runApp(
+    PmsApp(
+      session: _apiUrl.isEmpty
+          ? null
+          : (Session(ApiClient(Uri.parse(_apiUrl)))..restore()),
+    ),
+  );
+  if (_apiUrl.isNotEmpty) watchForUpdates();
+}
 
 /// The app with server records, or the preview with sample data when there is
 /// no [session].
