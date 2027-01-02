@@ -589,7 +589,8 @@ class PeoplePicker extends StatelessWidget {
   );
 }
 
-/// A day from [first] on, or a day and time later than [after].
+/// A day from [first] on, or a day and time later than [after] or earlier than
+/// [before].
 class DayField extends StatelessWidget {
   const DayField(
     this.first, {
@@ -597,11 +598,12 @@ class DayField extends StatelessWidget {
     this.required = true,
     this.withTime = false,
     this.after,
+    this.before,
     this.value,
     required this.onChanged,
   });
   final DateTime first;
-  final DateTime? after, value;
+  final DateTime? after, before, value;
   final bool required, withTime;
   final ValueChanged<DateTime> onChanged;
 
@@ -612,12 +614,14 @@ class DayField extends StatelessWidget {
         ? (required ? 'Please fill this in' : null)
         : after != null && !v.isAfter(after!)
         ? 'Please choose a time in the future'
+        : before != null && !v.isBefore(before!)
+        ? 'Please choose a time in the past'
         : null,
     builder: (field) => InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () async {
         final day = withTime
-            ? await pickDateTime(context, first)
+            ? await pickDateTime(context, first, until: before)
             : await showDatePicker(
                 context: context,
                 initialDate: field.value ?? first,
@@ -681,12 +685,17 @@ void showNote(BuildContext context, String text) =>
       ..showSnackBar(SnackBar(content: Text(text)));
 
 /// Picks a day, then a time. Null if the user cancels either.
-Future<DateTime?> pickDateTime(BuildContext context, DateTime from) async {
+/// With [until], the days before it instead of the days from [from] on.
+Future<DateTime?> pickDateTime(
+  BuildContext context,
+  DateTime from, {
+  DateTime? until,
+}) async {
   final day = await showDatePicker(
     context: context,
-    initialDate: from,
-    firstDate: from,
-    lastDate: DateTime(from.year + 2),
+    initialDate: until ?? from,
+    firstDate: until == null ? from : DateTime(until.year - 2),
+    lastDate: until ?? DateTime(from.year + 2),
   );
   if (day == null || !context.mounted) return null;
   final time = await showTimePicker(

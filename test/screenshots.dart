@@ -208,6 +208,15 @@ void main() {
     '52-demo-edit',
     (t, s) async => open(ctx(t), EditDemoPage(s.demos.first)).ignore(),
   );
+  screen('54-past-demo', (t, _) async {
+    open(ctx(t), const NewDemoPage()).ignore();
+    await t.pumpAndSettle();
+    await t.tap(find.byType(Switch));
+  });
+  screen(
+    '55-edit-client',
+    (t, s) async => open(ctx(t), EditClientPage(s.clients.first)).ignore(),
+  );
   screen('53-demo-files', (t, s) async {
     open(ctx(t), DemoPage(s.demos.first.id)).ignore();
     await t.pumpAndSettle();

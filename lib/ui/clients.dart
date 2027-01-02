@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/models.dart';
 import '../data/store.dart';
@@ -31,16 +33,16 @@ class ClientsPage extends StatefulWidget {
 class _ClientsPageState extends State<ClientsPage> {
   int _tab = 0;
 
-  Future<void> _rename(BuildContext context, PmsStore store, Client c) async {
-    final name = await askText(
-      context,
-      title: 'Rename client',
-      questions: const ['Client name'],
-      initial: c.name,
-      maxLength: 120,
-    );
-    if (name == null || name.single == c.name || !context.mounted) return;
-    await attempt(context, () => store.renameClient(c, name.single));
+  Future<void> _call(BuildContext context, String phone) async {
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^\d+]'), '')),
+      );
+    } on PlatformException {
+      // This device can't make calls.
+    }
+    if (!opened && context.mounted) showNote(context, 'Call $phone');
   }
 
   @override
@@ -85,13 +87,29 @@ class _ClientsPageState extends State<ClientsPage> {
                 trailing: !c.allows('edit')
                     ? null
                     : IconButton(
-                        tooltip: 'Rename ${c.name}',
+                        tooltip: 'Edit ${c.name}',
                         icon: const Icon(Icons.edit_outlined, size: 20),
                         onPressed: store.busy
                             ? null
-                            : () => _rename(context, store, c),
+                            : () => open(context, EditClientPage(c)),
                       ),
                 children: [
+                  if (c.contactPhone case final phone?)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CardRow(c.contactName ?? 'Contact', phone),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton.icon(
+                          onPressed: () => _call(context, phone),
+                          icon: const Icon(Icons.call, size: 18),
+                          label: const Text('Call'),
+                        ),
+                      ],
+                    )
+                  else if (c.contactName case final name?)
+                    Text('Contact: $name', style: AppText.small),
                   if (!store.projects.any((p) => p.clientId == c.id))
                     const Text('No projects yet.', style: AppText.small),
                   for (final p in store.projects.where(

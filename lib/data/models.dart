@@ -105,8 +105,15 @@ class Person {
 }
 
 class Client extends Entity {
-  Client.fromJson(super.j) : name = j['name'], super.fromJson();
+  Client.fromJson(super.j)
+    : name = j['name'],
+      contactName = j['contactName'],
+      contactPhone = j['contactPhone'],
+      super.fromJson();
   final String name;
+
+  /// Null for read-only people too.
+  final String? contactName, contactPhone;
 }
 
 /// A project's War Room. Its [id] is the project's.

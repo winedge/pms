@@ -47,6 +47,14 @@ Future<PmsStore> start(
   return store;
 }
 
+/// Someone who is not an admin.
+class MemberStore extends PmsStore {
+  MemberStore(super.j) : super(clock: () => DateTime(2026, 1, 1, 10));
+
+  @override
+  bool get isAdmin => false;
+}
+
 /// Refuses every status change, like a server that has a newer version.
 class RefusingStore extends PmsStore {
   RefusingStore(super.j) : super(clock: () => DateTime(2026, 1, 1, 10));
@@ -693,6 +701,68 @@ void main() {
     expect(demo.startsAt.hour, 9);
   });
 
+  testWidgets('an admin edits a client\'s contact', (tester) async {
+    final store = await start(tester);
+    await goToPage(tester, AppPage.clients);
+    await tester.tap(find.text('Clients'));
+    await tester.pumpAndSettle();
+    expect(find.text('+1 202 555 0143'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Call'), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit Juniper Lane'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(1), 'Dana');
+    await tester.enterText(fields.at(2), 'call me');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Use a phone number'), findsOneWidget);
+    await tester.enterText(fields.at(2), '+91 98765 43210');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    final saved = store.clients[1];
+    expect(
+      (saved.contactName, saved.contactPhone),
+      ('Dana', '+91 98765 43210'),
+    );
+    expect(find.text('+91 98765 43210'), findsOneWidget);
+  });
+
+  testWidgets('only an admin can add a demo from the past', (tester) async {
+    await start(tester);
+    final context = tester.element(find.byType(Shell));
+    open(context, const NewDemoPage()).ignore();
+    await tester.pumpAndSettle();
+    expect(find.text('Starts (Asia/Kolkata)'), findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text('Started (Asia/Kolkata)'), findsOneWidget);
+    await show(tester, find.byType(DayField));
+    await tester.tap(find.byType(DayField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('15'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('15 Nov'), findsOneWidget);
+
+    await tester.pumpWidget(
+      PmsApp(
+        key: UniqueKey(),
+        store: MemberStore(
+          jsonDecode(File('assets/sample.json').readAsStringSync()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    open(tester.element(find.byType(Shell)), const NewDemoPage()).ignore();
+    await tester.pumpAndSettle();
+    expect(find.text('Starts (Asia/Kolkata)'), findsOneWidget);
+    expect(find.byType(Switch), findsNothing);
+  });
+
   testWidgets('an admin manages categories and a project\'s client', (
     tester,
   ) async {
@@ -746,8 +816,12 @@ void main() {
 
     await goToPage(tester, AppPage.clients);
     await tap(find.text('Clients').last);
-    await tap(find.byTooltip('Rename Juniper Lane'));
-    await answer('Juniper Lane Ltd', 'Save');
+    await tap(find.byTooltip('Edit Juniper Lane'));
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'Juniper Lane Ltd',
+    );
+    await tap(find.text('Save changes'));
     expect(store.clientName('C-02'), 'Juniper Lane Ltd');
   });
 

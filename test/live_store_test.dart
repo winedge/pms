@@ -42,6 +42,14 @@ class DemoApi extends ApiClient {
     'can': ['edit'],
   };
 
+  static const client = {
+    'id': 'c1',
+    'version': 3,
+    'name': 'Juniper Lane',
+    'contactName': 'Rosa',
+    'contactPhone': '+1 202 555 0143',
+  };
+
   @override
   Future<dynamic> request(
     String method,
@@ -49,9 +57,9 @@ class DemoApi extends ApiClient {
     Object? body,
     bool raw = false,
   ]) async {
-    if (method == 'PATCH') {
+    if (method == 'PATCH' || method == 'POST') {
       sent.add(body);
-      return demo;
+      return path.startsWith('/clients') ? client : demo;
     }
     if (path == '/me') {
       return {
@@ -65,7 +73,10 @@ class DemoApi extends ApiClient {
       };
     }
     return {
-      'items': [if (path.startsWith('/demos')) demo],
+      'items': [
+        if (path.startsWith('/demos')) demo,
+        if (path.startsWith('/clients')) client,
+      ],
       'nextCursor': null,
     };
   }
@@ -115,5 +126,42 @@ void main() {
         },
       ],
     });
+  });
+
+  test('editing a client sends only what changed', () async {
+    final api = DemoApi();
+    final store = LiveStore(Session(api));
+    await store.refresh();
+    Future<void> edit(String name, String? phone) => store.editClient(
+      store.clients.single,
+      name: name,
+      contactName: 'Rosa',
+      contactPhone: phone,
+    );
+    await edit('Juniper Lane', '+1 202 555 0143');
+    expect(api.sent, isEmpty);
+    await edit('Juniper', '+1 202 555 0143');
+    expect(api.sent.last, {'version': 3, 'name': 'Juniper'});
+    await edit('Juniper Lane', null);
+    expect(api.sent.last, {'version': 3, 'contactPhone': null});
+  });
+
+  test('only a past demo says that it was already held', () async {
+    final api = DemoApi();
+    final store = LiveStore(Session(api));
+    await store.refresh();
+    for (final held in [false, true]) {
+      await store.createDemo(
+        title: 'Report walkthrough',
+        projectId: 'p1',
+        ownerId: 'maya',
+        startsAt: DateTime(2026, 12, 20, 9),
+        minutes: 30,
+        agenda: ['Filters'],
+        clientPeople: ['Rosa'],
+        alreadyHeld: held,
+      );
+      expect((api.sent.last as Map)['alreadyHeld'], held ? true : null);
+    }
   });
 }

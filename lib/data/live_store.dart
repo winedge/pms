@@ -640,12 +640,23 @@ class LiveStore extends PmsStore {
   }, _putProject);
 
   @override
-  Future<void> renameClient(Client c, String name) => _save(
-    'PATCH',
-    '/clients/${c.id}',
-    {'version': c.version, 'name': name},
-    (reply) => _put(clients, Client.fromJson(reply)),
-  );
+  Future<void> editClient(
+    Client c, {
+    required String name,
+    String? contactName,
+    String? contactPhone,
+  }) async {
+    final changes = {
+      if (name != c.name) 'name': name,
+      if (contactName != c.contactName) 'contactName': contactName,
+      if (contactPhone != c.contactPhone) 'contactPhone': contactPhone,
+    };
+    if (changes.isEmpty) return;
+    await _save('PATCH', '/clients/${c.id}', {
+      'version': c.version,
+      ...changes,
+    }, (reply) => _put(clients, Client.fromJson(reply)));
+  }
 
   @override
   bool get isAdmin => me.role == 'admin';
@@ -722,6 +733,7 @@ class LiveStore extends PmsStore {
     List<String> checklist = const [],
     String? clientNotes,
     String? internalNotes,
+    bool alreadyHeld = false,
   }) => _save('POST', '/demos', {
     'title': title,
     'projectId': projectId,
@@ -739,6 +751,7 @@ class LiveStore extends PmsStore {
     ],
     'clientNotes': clientNotes,
     'internalNotes': internalNotes,
+    if (alreadyHeld) 'alreadyHeld': true,
   }, _putDemo);
 
   @override

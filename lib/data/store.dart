@@ -206,8 +206,18 @@ class PmsStore extends ChangeNotifier {
     'outcome': p.outcome,
   });
 
-  Future<void> renameClient(Client c, String name) async {
-    clients[clients.indexOf(c)] = Client.fromJson({'id': c.id, 'name': name});
+  Future<void> editClient(
+    Client c, {
+    required String name,
+    String? contactName,
+    String? contactPhone,
+  }) async {
+    clients[clients.indexOf(c)] = Client.fromJson({
+      'id': c.id,
+      'name': name,
+      'contactName': contactName,
+      'contactPhone': contactPhone,
+    });
     notifyListeners();
   }
 
@@ -363,6 +373,7 @@ class PmsStore extends ChangeNotifier {
     List<String> checklist = const [],
     String? clientNotes,
     String? internalNotes,
+    bool alreadyHeld = false,
   }) async {
     final made = Demo.fromJson({
       'id': _nextId('D', demos.map((d) => d.id)),

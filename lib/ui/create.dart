@@ -5,6 +5,7 @@ import '../data/store.dart';
 import 'clients.dart';
 import 'projects.dart';
 import 'shell.dart';
+import 'theme.dart';
 import 'widgets.dart';
 import 'work.dart';
 
@@ -15,11 +16,14 @@ Widget textField(
   bool required = true,
   int lines = 1,
   String? hint,
+  TextInputType? keyboard,
+  String? Function(String?)? check,
 }) => Field(
   required ? label : '$label (optional)',
   TextFormField(
     controller: controller,
-    validator: required ? notEmpty : null,
+    validator: check ?? (required ? notEmpty : null),
+    keyboardType: keyboard,
     minLines: lines,
     maxLines: lines == 1 ? 1 : null,
     textCapitalization: TextCapitalization.sentences,
@@ -345,6 +349,7 @@ class _NewDemoPageState extends State<NewDemoPage> {
   String? _ownerId;
   DateTime? _startsAt;
   int _minutes = 45;
+  bool _held = false;
 
   @override
   void dispose() {
@@ -377,6 +382,7 @@ class _NewDemoPageState extends State<NewDemoPage> {
       checklist: _lines(_checklist),
       clientNotes: _orNull(_clientNotes),
       internalNotes: _orNull(_internalNotes),
+      alreadyHeld: _held,
     ),
     (d) => DemoPage(d.id),
   );
@@ -393,6 +399,20 @@ class _NewDemoPageState extends State<NewDemoPage> {
           onPressed: store.busy ? null : () => _save(store),
         ),
         children: [
+          if (store.isAdmin)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('This demo already took place'),
+              subtitle: const Text(
+                'Save it, then record what happened on its page.',
+                style: AppText.small,
+              ),
+              value: _held,
+              onChanged: (v) => setState(() {
+                _held = v;
+                _startsAt = null;
+              }),
+            ),
           textField('Title', _title),
           Field(
             'Project',
@@ -414,11 +434,13 @@ class _NewDemoPageState extends State<NewDemoPage> {
             ),
           ),
           Field(
-            'Starts (${store.timeZone})',
+            '${_held ? 'Started' : 'Starts'} (${store.timeZone})',
             DayField(
+              key: ValueKey(_held),
               store.today,
               withTime: true,
-              after: store.now,
+              after: _held ? null : store.now,
+              before: _held ? store.now : null,
               onChanged: (v) => _startsAt = v,
             ),
           ),
@@ -470,6 +492,81 @@ class _NewDemoPageState extends State<NewDemoPage> {
 }
 
 /// Changes what a demo is about. Its time moves with "Reschedule" instead.
+class EditClientPage extends StatefulWidget {
+  /// Keeps the client as it was when the form opened, like [EditDemoPage].
+  const EditClientPage(this.client, {super.key});
+  final Client client;
+
+  @override
+  State<EditClientPage> createState() => _EditClientPageState();
+}
+
+class _EditClientPageState extends State<EditClientPage> {
+  final _form = GlobalKey<FormState>();
+  late final _client = widget.client;
+  late final _name = TextEditingController(text: _client.name);
+  late final _contact = TextEditingController(text: _client.contactName);
+  late final _phone = TextEditingController(text: _client.contactPhone);
+
+  /// The same rule as the server's.
+  static final _number = RegExp(r'^\+?\d[\d ().-]{5,}$');
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _contact.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(PmsStore store) async {
+    if (!_form.currentState!.validate()) return;
+    final saved = await attempt(
+      context,
+      () => store.editClient(
+        _client,
+        name: _name.text.trim(),
+        contactName: _orNull(_contact),
+        contactPhone: _orNull(_phone),
+      ),
+    );
+    if (!saved || !mounted) return;
+    showNote(context, '${_name.text.trim()} saved');
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AppScope.of(context);
+    return Form(
+      key: _form,
+      child: PageFrame(
+        title: 'Edit client',
+        bottom: GlassButton(
+          'Save changes',
+          onPressed: store.busy ? null : () => _save(store),
+        ),
+        children: [
+          textField('Client name', _name),
+          textField('Contact person', _contact, required: false),
+          textField(
+            'Contact phone',
+            _phone,
+            required: false,
+            hint: 'With the country code',
+            keyboard: TextInputType.phone,
+            check: (v) =>
+                v!.trim().isEmpty ||
+                    v.trim().length <= 30 && _number.hasMatch(v.trim())
+                ? null
+                : 'Use a phone number, for example +91 98765 43210',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class EditDemoPage extends StatefulWidget {
   /// Keeps the demo as it was when the form opened, so the server refuses to
   /// overwrite what someone else changed since.

@@ -300,9 +300,21 @@ void main() {
     // A client's name, there and back.
     Client client() => asha.clients.singleWhere((c) => c.id == juniper.id);
     expect(client().allows('edit'), isTrue);
-    await asha.renameClient(client(), mark);
+    final had = (client().contactName, client().contactPhone);
+    await asha.editClient(
+      client(),
+      name: mark,
+      contactName: 'Rosa',
+      contactPhone: '+91 98765 43210',
+    );
+    expect(client().contactPhone, '+91 98765 43210');
     expect(client().name, mark);
-    await asha.renameClient(client(), juniper.name);
+    await asha.editClient(
+      client(),
+      name: juniper.name,
+      contactName: had.$1,
+      contactPhone: had.$2,
+    );
 
     // What the client sees and asks for.
     final danaSession = await signIn('dana');
@@ -594,8 +606,8 @@ void main() {
       await asha.toggleCheck(booking, booking.checklist.last);
       expect(demo('D-032').checklist.last.done, !before);
       await asha.toggleCheck(demo('D-032'), demo('D-032').checklist.last);
-      expect(demo('D-032').allows('complete'), isFalse);
       final old = demo('D-032');
+      expect(old.allows('complete'), old.startsAt.isBefore(asha.now));
       Future<void> edit(Demo d, List<String> agenda) => asha.editDemo(
         d,
         agenda: agenda,
@@ -669,6 +681,25 @@ void main() {
       checklist: ['Staging is up'],
     );
     expect(planned.startsAt, starts);
+
+    // Only an admin may add a demo from the past.
+    Future<Demo> past(LiveStore by) => by.createDemo(
+      title: mark,
+      projectId: project.id,
+      ownerId: maya.me.id,
+      startsAt: maya.today.subtract(const Duration(days: 3)),
+      minutes: 30,
+      agenda: ['Look back'],
+      clientPeople: ['Rosa'],
+      alreadyHeld: true,
+    );
+    await expectLater(
+      past(maya),
+      throwsA(isA<ApiException>().having((e) => e.code, 'code', 'FORBIDDEN')),
+    );
+    await asha.refresh();
+    expect((asha.isAdmin, maya.isAdmin), (true, false));
+    expect((await past(asha)).isScheduled, isTrue);
     final due = maya.dueOf(maya.task(made.id));
     final preview = await maya.previewDates(
       maya.task(made.id),

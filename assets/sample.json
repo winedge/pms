@@ -11,7 +11,7 @@
     { "id": "jonas", "name": "Jonas Weber", "role": "QA engineer" }
   ],
   "clients": [
-    { "id": "C-01", "name": "Fable Harbor" },
+    { "id": "C-01", "name": "Fable Harbor", "contactName": "Rosa Lind", "contactPhone": "+1 202 555 0143" },
     { "id": "C-02", "name": "Juniper Lane" },
     { "id": "C-03", "name": "Copperfield Supply" }
   ],
